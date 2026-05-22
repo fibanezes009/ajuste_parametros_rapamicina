@@ -46,7 +46,7 @@ def residual_vector(vector: np.ndarray, structure: ModelStructure, data: Experim
     params = structure.vector_to_params(vector)
     result = simulate(data, params, structure)
     if not result.success or np.any(~np.isfinite(result.y)):
-        return np.full(data.t.size * 3 + 4, 1e6, dtype=float)
+        return np.full(data.t.size * 3 + 5, 1e6, dtype=float)
 
     states = result.states
     residuals = []
@@ -73,9 +73,14 @@ def physical_penalties(
             negative_penalty += abs(min_value) * 100.0
 
     max_volume = float(np.nanmax(states["V"]))
+    final_volume = float(states["V"][-1])
     volume_penalty = 0.0
     if max_volume > FixedParameters().Vmax + 1e-3:
         volume_penalty = (max_volume - FixedParameters().Vmax) / 10.0
+
+    final_volume_penalty = 0.0
+    if final_volume < FixedParameters().Vmax - 1e-3:
+        final_volume_penalty = (FixedParameters().Vmax - final_volume) / 10.0
 
     feed_penalty = 0.0
     if structure.feed_kind != "none":
@@ -87,7 +92,7 @@ def physical_penalties(
     if states["S"][-1] > 2.0 and data.S[-1] < 0.2:
         substrate_penalty = (states["S"][-1] - data.S[-1]) / 2.0
 
-    return [negative_penalty, volume_penalty, feed_penalty, substrate_penalty]
+    return [negative_penalty, volume_penalty, final_volume_penalty, feed_penalty, substrate_penalty]
 
 
 def total_feed_volume(params: dict[str, float], structure: ModelStructure, data: ExperimentalData) -> float:

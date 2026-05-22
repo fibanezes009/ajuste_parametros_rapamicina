@@ -1,61 +1,69 @@
-# Parameter Plausibility Audit
+# Auditoría de plausibilidad de parámetros
 
-## Model Diagnostics
-- structure: two_stage_glycerol_feed_uptake_growth_product
-- score: 0.0585098
-- rmse_X: 0.308305
-- rmse_S: 0.990391
-- rmse_P: 57.5889
-- feed_total_ml: 1001.31
-- glycerol_added_g: 100.131
-- glycerol_max_g_l: 23.1713
-- glycerol_final_g_l: 2.54967e-16
-- glycerol_mass_max_g: 69.3965
-- product_max_mg_l: 1334.02
-- product_final_mg_l: 1266.3
-- product_mass_max_mg: 4002.06
-- biomass_max_g_l: 10.0856
-- biomass_final_g_l: 9.248
-- biomass_mass_final_g: 27.744
-- do_min_mg_l: 2.4
-- do_max_mg_l: 2.4
-- volume_final_ml: 3000
+## Diagnósticos del modelo
+- estructura: two_stage_glycerol_feed_uptake_growth_product
+- score: 0.0573661
+- rmse_X: 0.396854
+- rmse_S: 1.04647
+- rmse_P: 44.1617
+- alimentación_total_ml: 999.523
+- glicerol_agregado_g: 99.9523
+- glicerol_máximo_g_l: 13.7783
+- glicerol_final_g_l: 0.978889
+- masa_máxima_glicerol_g: 40.6267
+- producto_máximo_mg_l: 1320.22
+- producto_final_mg_l: 1260.35
+- masa_máxima_producto_mg: 3960.65
+- biomasa_máxima_g_l: 9.94237
+- biomasa_final_g_l: 9.32147
+- masa_final_biomasa_g: 27.9644
+- do_mínimo_mg_l: 2.4
+- do_máximo_mg_l: 2.4
+- volumen_final_ml: 3000
 
-## DO Interpretation
-- The fitted model uses `oxygen_kind='controlled'`, so DO is an imposed setpoint, not a prediction.
-- The imposed controlled DO setpoint is 30% of saturation: 2.4 mg/L when `O_sat = 8 mg/L`.
-- Because no DO measurements are available, KLa/OUR parameters are not identifiable from X/S/P alone.
-- This is defensible only if the experiment maintained about 30% DO; otherwise use the measured setpoint or remove DO from the plotted predictive variables.
+## Interpretación del oxígeno disuelto
+- El modelo ajustado usa `oxygen_kind='controlled'`, por lo que el DO es un setpoint impuesto y no una predicción independiente.
+- El setpoint de DO controlado equivale a 30% de saturación: 2.4 mg/L cuando `O_sat = 8 mg/L`.
+- Como no hay mediciones de DO, parámetros de transferencia/consumo de oxígeno como KLa u OUR no son identificables usando solo X/S/P.
+- Esta representación es defendible solo si el experimento mantuvo aproximadamente 30% de DO; si no, debe usarse el setpoint medido o retirar el DO de las variables predictivas graficadas.
 
-## Glycerol Interpretation
-- The model does not generate glycerol; it accumulates because the inferred feed adds concentrated glycerol faster than cells consume it.
-- Current feed adds about 100 g glycerol total and predicts a maximum residual glycerol around 23 g/L.
-- Without measured glycerol or true feed records, this is weakly identifiable. Treat residual glycerol as a hypothesis, not a validated state.
+## Interpretación del glicerol
+- El modelo no genera glicerol; lo acumula porque la alimentación inferida agrega glicerol concentrado más rápido de lo que las células lo consumen.
+- La alimentación actual agrega 100 g de glicerol total y predice un glicerol residual máximo cercano a 13.8 g/L.
+- Sin mediciones de glicerol ni registros reales de alimentación, este estado es débilmente identificable. Debe tratarse como una hipótesis, no como un estado validado.
 
-## Literature Anchors Checked
-- Yen and Hsiao, 2013, Journal of Bioscience and Bioengineering: Effects of dissolved oxygen level on rapamycin production by pellet-form of Streptomyces hygroscopicus. Confirms DO level matters for rapamycin, so an arbitrary DO trajectory should not be over-interpreted.
-- Kojima, Cheng, Mohan and Demain, 1995, Journal of Industrial Microbiology: Carbon source nutrition of rapamycin biosynthesis in Streptomyces hygroscopicus. Confirms carbon source choice is a known determinant of rapamycin biosynthesis.
-- Chen et al., 1999/2008, Process Biochemistry: rapamycin process-control and fed-batch/DCO2 work. Confirms fed-batch/process-control context exists for rapamycin fermentation, but our feed profile still needs operation data or glycerol measurements.
+## Cotas usadas en este reajuste
+- `Ks` para la captación del sustrato/glucosa medido se restringió a 0.1-1.0 g/L, consistente con el rango fisiológico conservador solicitado para un modelo de fuente de carbono de alta afinidad.
+- Las cotas de crecimiento, rendimiento y decaimiento se estrecharon hacia valores aparentes típicos de fermentaciones aerobias lentas de metabolito secundario, en vez de usar rangos numéricos demasiado amplios.
+- Los parámetros de glicerol y las tasas de alimentación siguen siendo parámetros operacionales/efectivos porque no se midieron glicerol residual ni trayectoria real de alimentación.
+- El volumen final del reactor se impone como restricción operacional: `V_final = 3000 mL`.
 
-## Parameter Flags
-| Parameter | Value | Status | Note |
+## Anclas bibliográficas revisadas
+- Yen y Hsiao, 2013, Journal of Bioscience and Bioengineering: efectos del nivel de oxígeno disuelto sobre la producción de rapamicina por pellets de `Streptomyces hygroscopicus`. Confirma que el DO importa para la rapamicina, por lo que una trayectoria arbitraria de DO no debe sobreinterpretarse.
+- Kojima, Cheng, Mohan y Demain, 1995, Journal of Industrial Microbiology: nutrición por fuente de carbono en la biosíntesis de rapamicina en `Streptomyces hygroscopicus`. Confirma que la fuente de carbono es un determinante conocido de la biosíntesis de rapamicina.
+- Chen et al., 1999/2008, Process Biochemistry: trabajos de control de proceso, fed-batch y DCO2 en rapamicina. Confirma que el contexto fed-batch/control de proceso es relevante, aunque este perfil de alimentación todavía requiere datos operacionales o mediciones de glicerol.
+
+## Señales por parámetro
+| Parámetro | Valor | Estado | Nota |
 |---|---:|---|---|
-| qS_max | 0.0705062 | plausible | Specific glucose uptake around 0.07 g/g/h is slow but reasonable for a secondary-metabolite phase. |
-| Yxs | 0.19803 | plausible-low | 0.20 gX/gS is lower than purely growth-oriented cultures but plausible when substrate supports maintenance/product formation. |
-| Ks | 7.12522 | plausible | 7 g/L is high-affinity-poor Monod behavior; acceptable as an empirical glucose depletion shape. |
-| Xmax | 40.3172 | weakly identifiable | Fitted carrying capacity is much higher than observed X, so it acts mostly as a nonbinding cap. |
-| F_low | 19.9996 | check operation | mL/h feed rate; plausible only if feed was truly near 20 mL/h from 50 h. |
-| F_high | 24.1308 | check operation | mL/h feed rate; pushes final volume to Vmax, so it is operation-identifiability sensitive. |
-| mumaxG | 0.017018 | plausible | 0.017 h^-1 is slow glycerol-supported growth, consistent with production phase rather than rapid growth. |
-| qG_max | 0.0467845 | plausible | 0.047 g glycerol/gX/h is moderate. |
-| KG | 0.155263 | suspicious-low | Very low KG makes glycerol uptake almost saturated whenever glycerol is present; likely compensating for no glycerol measurements. |
-| Yps_G | 0.105952 | suspicious-low | Near lower bound; model says glycerol mostly supports growth/energy, not direct product yield. |
-| alpha | 110.829 | empirical | Large growth-associated product coefficient; units depend on model form and should not be interpreted as a pure yield. |
-| beta | 4.84875 | plausible-empirical | Non-growth-associated production term is moderate in this empirical scaling. |
-| kdP | 0.0399999 | suspicious-high | Near upper bound; half-life about 17 h, likely compensates for product decline after 144 h. |
-| K_low | 10 | at-bound | Near upper bound; low-substrate activation is broad and may be structurally too flexible. |
-| kd_X | 0.00659426 | plausible | 0.0066 h^-1 is a reasonable slow decay/maintenance loss. |
-| ms | 0.000328787 | plausible-low | Low maintenance term after separating qS from growth. |
-| Yps_G_bound_flag | 0.105952 | at lower bound | Direct product-from-glycerol yield is not supported by available X/S/P data. |
-| kdP_bound_flag | 0.0399999 | near upper bound | Product degradation is probably absorbing the late product drop. |
-| K_low_bound_flag | 10 | at upper bound | Refit with wider/product alternative or fix activation from process knowledge. |
+| qS_max | 0.0543021 | plausible | Dentro de cotas conservadoras de captación para una fase lenta de metabolito secundario. |
+| Yxs | 0.341317 | plausible | Dentro de un rango conservador de rendimiento de biomasa; sigue siendo un rendimiento aparente porque producto y mantenimiento están agrupados. |
+| Ks | 0.100056 | restringido por literatura/en cota inferior | Restringido a 0.1-1.0 g/L para evitar el valor previo no físico de baja afinidad aparente. El óptimo actual queda en el borde inferior, por lo que conviene fijar Ks o perfilarlo en ajustes futuros. |
+| Xmax | 24.9947 | débilmente identificable/alto | La capacidad de carga queda por encima de la biomasa observada y cerca de su cota superior conservadora; debe interpretarse como una cota numérica, no como máximo medido. |
+| F_low | 0.00705012 | revisar operación | La alimentación de primera etapa es muy baja; la mayor parte del aumento de volumen se desplaza a la etapa de alimentación alta para satisfacer el volumen final. |
+| F_high | 17.3462 | revisar operación | La alimentación de segunda etapa lleva el reactor a 3000 mL; debe contrastarse con el registro real de alimentación. |
+| mumaxG | 0.0599432 | cerca de cota superior | El crecimiento soportado por glicerol alcanza la cota superior conservadora, lo que sugiere que crecimiento, alimentación y glicerol siguen correlacionados. |
+| qG_max | 0.101756 | plausible-alto | La captación específica de glicerol está dentro del rango restringido, pero en la zona alta. |
+| KG | 8.28316 | plausible-efectivo | Dentro del rango restringido de afinidad por glicerol; sigue siendo débilmente identificable sin mediciones de glicerol. |
+| Yps_G | 6.3812 | plausible-efectivo | Ya no queda forzado a la cota inferior, pero sigue siendo una contribución aparente producto/glicerol. |
+| alpha | 121.287 | empírico | Coeficiente de producto asociado a crecimiento; sus unidades dependen de la forma del modelo y no debe interpretarse como rendimiento termodinámico puro. |
+| beta | 0.0115059 | cerca de cota inferior | La producción no asociada a crecimiento queda casi inactiva; la formación de producto queda explicada principalmente por términos de crecimiento/glicerol. |
+| kdP | 0.0108572 | plausible-efectivo | Dentro del rango restringido de degradación; todavía puede absorber la caída tardía de producto. |
+| K_low | 0.05 | en cota inferior | La activación por bajo sustrato queda muy abrupta bajo la nueva cota; la estructura de activación de producto sigue siendo incierta. |
+| kd_X | 0.0118111 | cerca de cota superior | La compensación por decaimiento/dilución celular queda cerca de la cota superior conservadora. |
+| ms | 0.000891769 | plausible-bajo | El mantenimiento sigue siendo bajo después de separar captación de sustrato y crecimiento. |
+| alerta_cota_Ks | 0.100056 | en cota restringida | Ks está restringido por literatura, pero sigue sin identificarse independientemente usando solo X/S/P. |
+| alerta_cota_Xmax | 24.9947 | cerca de cota superior | El parámetro de capacidad de carga sigue débilmente identificado. |
+| alerta_cota_mumaxG | 0.0599432 | cerca de cota superior | El crecimiento soportado por glicerol está compensando dinámicas no medidas de alimentación/glicerol. |
+| alerta_cota_K_low | 0.05 | en cota restringida | La activación por bajo sustrato debería fijarse desde conocimiento de proceso o probarse con una estructura alternativa de producto. |
+| alerta_cota_kd_X | 0.0118111 | cerca de cota superior | El decaimiento celular no debe sobreinterpretarse sin datos de viabilidad o incertidumbre de peso seco. |

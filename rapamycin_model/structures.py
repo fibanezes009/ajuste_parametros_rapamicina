@@ -47,47 +47,47 @@ class ModelStructure:
 
 
 COMMON_GROWTH = (
-    ParamSpec("mumax", 0.01, 0.055, 0.18),
-    ParamSpec("Ks", 0.05, 2.0, 30.0),
-    ParamSpec("Yxs", 0.05, 0.18, 0.65),
-    ParamSpec("ms", 1e-6, 0.01, 0.08),
-    ParamSpec("kd_X", 1e-6, 0.003, 0.03),
-    ParamSpec("Xmax", 9.35, 13.0, 35.0),
+    ParamSpec("mumax", 0.005, 0.05, 0.12),
+    ParamSpec("Ks", 0.1, 0.5, 1.0),
+    ParamSpec("Yxs", 0.10, 0.25, 0.55),
+    ParamSpec("ms", 1e-5, 0.005, 0.03),
+    ParamSpec("kd_X", 1e-5, 0.001, 0.015),
+    ParamSpec("Xmax", 9.35, 13.0, 25.0),
 )
 
 UPTAKE_GROWTH = (
-    ParamSpec("qS_max", 0.002, 0.022, 0.08),
-    ParamSpec("Ks", 0.05, 2.0, 30.0),
-    ParamSpec("Yxs", 0.05, 0.18, 0.65),
-    ParamSpec("ms", 1e-7, 0.001, 0.025),
-    ParamSpec("kd_X", 1e-7, 0.001, 0.02),
-    ParamSpec("Xmax", 9.35, 20.0, 100.0),
+    ParamSpec("qS_max", 0.005, 0.04, 0.08),
+    ParamSpec("Ks", 0.1, 0.5, 1.0),
+    ParamSpec("Yxs", 0.10, 0.25, 0.55),
+    ParamSpec("ms", 1e-5, 0.001, 0.02),
+    ParamSpec("kd_X", 1e-5, 0.001, 0.015),
+    ParamSpec("Xmax", 9.35, 15.0, 25.0),
 )
 
 GLYCEROL = (
-    ParamSpec("mumaxG", 1e-5, 0.02, 0.12),
-    ParamSpec("qG_max", 1e-5, 0.03, 0.25),
-    ParamSpec("KG", 0.05, 3.0, 60.0),
+    ParamSpec("mumaxG", 0.001, 0.02, 0.06),
+    ParamSpec("qG_max", 0.005, 0.03, 0.15),
+    ParamSpec("KG", 0.1, 1.0, 10.0),
 )
 
 PRODUCT_LP = (
-    ParamSpec("alpha", 1e-6, 20.0, 300.0),
-    ParamSpec("beta", 1e-6, 2.0, 30.0),
-    ParamSpec("kdP", 1e-8, 0.003, 0.04),
+    ParamSpec("alpha", 1.0, 50.0, 250.0),
+    ParamSpec("beta", 0.01, 1.0, 10.0),
+    ParamSpec("kdP", 1e-6, 0.002, 0.02),
 )
 
 PRODUCT_GLYCEROL = (
-    ParamSpec("alpha", 1e-6, 10.0, 200.0),
-    ParamSpec("beta", 1e-6, 1.0, 20.0),
-    ParamSpec("Yps_G", 0.1, 25.0, 250.0),
-    ParamSpec("kdP", 1e-8, 0.002, 0.04),
+    ParamSpec("alpha", 1.0, 50.0, 250.0),
+    ParamSpec("beta", 0.01, 1.0, 10.0),
+    ParamSpec("Yps_G", 0.01, 10.0, 150.0),
+    ParamSpec("kdP", 1e-6, 0.002, 0.02),
 )
 
 PRODUCT_LOW_SUBSTRATE_SIMPLE = (
-    ParamSpec("alpha", 1e-6, 50.0, 500.0),
-    ParamSpec("beta", 1e-4, 1.0, 25.0),
-    ParamSpec("K_low", 0.02, 1.0, 12.0),
-    ParamSpec("kdP", 1e-8, 0.001, 0.06),
+    ParamSpec("alpha", 1.0, 50.0, 250.0),
+    ParamSpec("beta", 0.01, 1.0, 10.0),
+    ParamSpec("K_low", 0.05, 0.5, 3.0),
+    ParamSpec("kdP", 1e-6, 0.002, 0.02),
 )
 
 
@@ -104,24 +104,24 @@ def with_specs(*groups: tuple[ParamSpec, ...]) -> tuple[ParamSpec, ...]:
 
 def candidate_structures() -> list[ModelStructure]:
     fixed_window_exponential = (
-        ParamSpec("F0", 0.0, 4.0, 20.0, scale="linear"),
-        ParamSpec("k_feed", 0.0, 0.02, 0.06, scale="linear"),
+        ParamSpec("F0", 0.0, 4.0, 15.0, scale="linear"),
+        ParamSpec("k_feed", 0.0, 0.015, 0.04, scale="linear"),
     )
     fixed_window_constant = (
-        ParamSpec("F_const", 0.0, 5.0, 25.0, scale="linear"),
+        ParamSpec("F_const", 0.0, 5.0, 20.0, scale="linear"),
     )
     two_stage_feed = (
-        ParamSpec("F_low", 0.0, 2.5, 20.0, scale="linear"),
-        ParamSpec("F_high", 0.0, 8.0, 30.0, scale="linear"),
-        ParamSpec("t_feed_switch", 60.0, 96.0, 130.0, scale="linear"),
+        ParamSpec("F_low", 0.0, 5.0, 15.0, scale="linear"),
+        ParamSpec("F_high", 0.0, 10.0, 20.0, scale="linear"),
+        ParamSpec("t_feed_switch", 55.0, 90.0, 125.0, scale="linear"),
     )
-    low_s_activation = (ParamSpec("K_low", 0.02, 1.0, 10.0),)
+    low_s_activation = (ParamSpec("K_low", 0.05, 0.5, 3.0),)
     biomass_activation = (
         ParamSpec("X_lag", 5.0, 6.0, 9.5, scale="linear"),
-        ParamSpec("k_lag", 0.1, 1.0, 5.0),
+        ParamSpec("k_lag", 0.1, 1.0, 3.0),
         ParamSpec("t_deg", 120.0, 150.0, 180.0, scale="linear"),
     )
-    diauxic = (ParamSpec("KiS", 0.05, 2.0, 30.0),)
+    diauxic = (ParamSpec("KiS", 0.1, 1.0, 10.0),)
 
     return [
         ModelStructure(
