@@ -15,12 +15,12 @@ Este proyecto ajusta y audita modelos dinámicos para una fermentación fed-batc
 La estructura ganadora combina:
 
 - crecimiento por consumo de glucosa más aporte de glicerol;
-- alimentación de glicerol en dos etapas entre el inicio de alimentación fijado en 50 h y el límite operacional de volumen;
+- alimentación de glicerol en dos etapas, con una primera etapa casi nula y una segunda etapa dominante después de `t_feed_switch = 75.2277 h`;
 - producción activada por bajo sustrato;
 - degradación continua del producto;
 - oxígeno disuelto controlado a 30% de saturación.
 
-La simulación mantiene el volumen entre 2000 mL y 3000 mL. La alimentación inferida agrega aproximadamente 100 g de glicerol y el ajuste fuerza el volumen final experimental de 3000 mL.
+La simulación mantiene el volumen entre 2000 mL y 3000 mL. La alimentación inferida agrega aproximadamente `99.95 g` de glicerol, predice un máximo residual de `13.78 g/L` y el ajuste fuerza el volumen final experimental de `3000 mL`.
 
 ## Interpretación importante
 
@@ -28,9 +28,18 @@ El ajuste reproduce razonablemente `X`, `S` y `P`, pero no debe leerse como una 
 
 - El oxígeno disuelto (`O`) no es una predicción independiente: en el mejor modelo se impone como setpoint controlado de 30% de saturación, equivalente a 2.4 mg/L cuando `O_sat = 8 mg/L`.
 - El glicerol residual (`G`) no fue medido. Su acumulación aparece porque el modelo infiere una alimentación concentrada más rápida que el consumo celular.
-- La alimentación (`F_low`, `F_high`, `t_feed_switch`) está identificada solo de forma indirecta. Debe contrastarse con los registros reales de operación si existen.
+- La alimentación (`F_low`, `F_high`, `t_feed_switch`) está identificada solo de forma indirecta. En el ajuste actual `F_low = 0.00705 mL/h` y `F_high = 17.3462 mL/h`, por lo que debe contrastarse con los registros reales de operación si existen.
 - `Ks` fue restringido a `0.1-1.0 g/L`; el nuevo óptimo queda en `0.100056 g/L`, por lo que debe interpretarse como parámetro acotado/no identificable y no como una medición independiente de afinidad.
-- Parámetros en borde o cerca del borde, como `K_low`, `Yps_G` y `kdP`, indican compensación estructural y no deberían interpretarse como constantes biológicas definitivas.
+- Parámetros en borde o cerca del borde, como `Xmax`, `mumaxG`, `K_low` y `kd_X`, indican compensación estructural y no deberían interpretarse como constantes biológicas definitivas.
+
+## Cotas del reajuste actual
+
+El ajuste vigente usa cotas más conservadoras que las versiones exploratorias iniciales:
+
+- `Ks` se restringió a `0.1-1.0 g/L` para evitar una afinidad aparente no fisiológica.
+- `Xmax` se acotó a `25 g/L`; el óptimo actual queda cerca de esa cota superior.
+- Los parámetros de glicerol se restringieron a rangos operacionales más estrechos, pero siguen siendo efectivos porque no hay mediciones directas de glicerol.
+- La activación por bajo sustrato (`K_low`) queda en la cota inferior, lo que sugiere una activación muy abrupta y aún incierta.
 
 ## Estructura del repositorio
 
